@@ -8,7 +8,7 @@ const CONFIG = {
   GID: '0',
   // Header kolom wajib
   REQUIRED_HEADERS: ['Tanggal', '勤務名'],
-  // Label untuk Libur/Off
+  // Label untuk Libur/Off (Pastikan sama persis dengan yang di Sheet)
   OFF_LABEL: '休み',
   // Override URL jika perlu
   OVERRIDE_CSV_URL: ''
@@ -103,7 +103,6 @@ function parseCSV(csvText) {
   state.scheduleData = {};
 
   for (let i = 1; i < lines.length; i++) {
-    // Regex simple untuk split CSV handling quotes
     const cells = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.trim().replace(/^"|"$/g, ''));
     
     let dateStr = cells[dateIdx];
@@ -152,7 +151,7 @@ function normalizeDate(dateStr) {
 }
 
 /**
- * Render Calendar (LOGIKA UTAMA)
+ * Render Calendar (LOGIKA UTAMA DIPERBAIKI DI SINI)
  */
 function renderCalendar() {
   const year = state.currentDate.getFullYear();
@@ -200,24 +199,32 @@ function renderCalendar() {
       const contentEl = document.createElement('div');
       contentEl.classList.add('cellContent');
 
-      // 1. Selalu buat Ikon Api (foxfire.gif) untuk bagian DALAM
-      const iconImg = document.createElement('img');
-      iconImg.src = './assets/foxfire.gif'; 
-      iconImg.alt = 'Fire';
-      iconImg.classList.add('workIcon');
-      contentEl.appendChild(iconImg);
+      // --- PERBAIKAN LOGIKA TAMPILAN ---
       
-      // 2. Cek Status: Libur atau Kerja?
+      // Cek apakah ini hari LIBUR (match dengan CONFIG.OFF_LABEL)
       if (dayData.work === CONFIG.OFF_LABEL) {
-        // --- KASUS: LIBUR (YASUMI) ---
-        // Tambah class is-holiday -> CSS yang akan handle border 'tambahanfoxfire.gif'
-        cell.classList.add('is-holiday');
+        // KASUS 1: HARI LIBUR (Yasumi)
+        // Tampilkan: HANYA Ikon Api (Foxfire)
+        // Sembunyikan: Teks
         
-        // Tidak perlu teks
+        const iconImg = document.createElement('img');
+        iconImg.src = './assets/foxfire.gif'; 
+        iconImg.alt = 'Libur'; // Alt text untuk aksesibilitas
+        iconImg.classList.add('workIcon');
+        // Opsional: Bikin api sedikit lebih besar/tengah karena sendirian
+        iconImg.style.width = '24px'; 
+        iconImg.style.height = '24px';
+        
+        contentEl.appendChild(iconImg);
+        
+        // Tambahkan class penanda libur ke kotak (bisa untuk CSS background beda kalau mau)
+        cell.classList.add('is-holiday');
       
       } else {
-        // --- KASUS: KERJA ---
-        // Tambah Teks di sebelah api kecil
+        // KASUS 2: HARI KERJA (Day shift, Night shift, dll)
+        // Tampilkan: HANYA Teks
+        // Sembunyikan: Ikon Api
+        
         const textSpan = document.createElement('span');
         textSpan.classList.add('workLabel');
         textSpan.textContent = dayData.work;
@@ -226,6 +233,7 @@ function renderCalendar() {
 
       cell.appendChild(contentEl);
     } else {
+      // Tidak ada data (kosong)
       cell.classList.add('is-empty');
     }
 
@@ -243,10 +251,10 @@ function useDummyData() {
   const m = String(today.getMonth() + 1).padStart(2, '0');
   
   state.scheduleData = {
-    [`${y}-${m}-01`]: { work: '日勤' },
-    [`${y}-${m}-02`]: { work: '休み' },
-    [`${y}-${m}-03`]: { work: '夜勤入' },
-    [`${y}-${m}-04`]: { work: '休み' },
+    [`${y}-${m}-01`]: { work: '日勤' },   // Muncul Teks "日勤"
+    [`${y}-${m}-02`]: { work: '休み' },   // Muncul Api saja
+    [`${y}-${m}-03`]: { work: '夜勤入' }, // Muncul Teks "夜勤入"
+    [`${y}-${m}-04`]: { work: '休み' },   // Muncul Api saja
   };
   renderCalendar();
 }

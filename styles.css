@@ -231,7 +231,7 @@ body {
   
   pointer-events: none;
   z-index: 1; 
-  opacity: 0.8; /* Sesuaikan transparansi border */
+  opacity: 0.3; /* Sesuaikan transparansi border */
 }
 
 /* ISI YASUMI (Api Tengah) */
@@ -260,7 +260,7 @@ body {
 
 /* State: Hari Ini */
 .cell.is-today {
-  background-color: rgba(212, 175, 55, 0.15) !important;
+  background-color: rgba(20, 30, 85, 0.85) !important;
 }
 
 /* =========================================
